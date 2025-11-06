@@ -1,0 +1,41 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+*.cache
+*.swp
+*.swo
+*~
+*.log
+*.db
+*.db-shm
+*.db-wal
+
+## Visual Studio
+.vs/
+*.vsidx
+*.vssscc
+
+## Rider
+.idea/
+*.sln.iml
+
+## macOS
+.DS_Store
+
+## Environment
+appsettings.Development.json
+appsettings.Production.json
+*.env
+.env.local
+
+## Database
+emails.db
+emails.db-shm
+emails.db-wal
+
+## Build artifacts
+publish/
+dist/

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmailBlast Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            opacity: 0.9;
+        }
+        .content {
+            padding: 2rem;
+        }
+        .section {
+            margin-bottom: 3rem;
+        }
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+        input[type="text"],
+        input[type="email"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            min-height: 120px;
+            font-family: 'Courier New', monospace;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .response {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 6px;
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+        .response.show {
+            display: block;
+        }
+        .response.error {
+            border-left-color: #e74c3c;
+            background: #fee;
+        }
+        .response.success {
+            border-left-color: #27ae60;
+            background: #efe;
+        }
+        .response pre {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+        .file-input {
+            border: 2px dashed #e0e0e0;
+            padding: 1rem;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        .file-input:hover {
+            border-color: #667eea;
+        }
+        .file-input input[type="file"] {
+            display: none;
+        }
+        .config {
+            background: #f9f9f9;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        .config small {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 EmailBlast Demo</h1>
+            <p>Bulk email delivery with templating and personalization</p>
+        </div>
+
+        <div class="content">
+            <!-- Configuration -->
+            <div class="config">
+                <label for="apiKey">API Key</label>
+                <input type="text" id="apiKey" placeholder="Enter your API key" value="dev-key-12345">
+                <small>Default: dev-key-12345</small>
+            </div>
+
+            <!-- Create Template -->
+            <div class="section">
+                <h2>1. Create Email Template</h2>
+                <div class="form-group">
+                    <label for="templateName">Template Name</label>
+                    <input type="text" id="templateName" placeholder="welcome-email" value="welcome-email">
+                </div>
+                <div class="form-group">
+                    <label for="templateSubject">Subject (supports {{variables}})</label>
+                    <input type="text" id="templateSubject" placeholder="Welcome {{name}}!" value="Welcome {{name}}!">
+                </div>
+                <div class="form-group">
+                    <label for="templateBody">HTML Body</label>
+                    <textarea id="templateBody" placeholder="<h1>Hello {{name}}</h1>"><h1>Hello {{name}}!</h1>
+<p>Welcome to EmailBlast. We're excited to have you from <strong>{{company}}</strong>.</p>
+<p>Your account email is: {{email}}</p>
+<p>Best regards,<br>The EmailBlast Team</p></textarea>
+                </div>
+                <button onclick="createTemplate()">Create Template</button>
+                <div id="createTemplateResponse" class="response"></div>
+            </div>
+
+            <!-- Send Single Email -->
+            <div class="section">
+                <h2>2. Send Single Email</h2>
+                <div class="form-group">
+                    <label for="singleTo">To Email</label>
+                    <input type="email" id="singleTo" placeholder="user@example.com" value="test@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="singleName">Name</label>
+                    <input type="text" id="singleName" placeholder="John Doe" value="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="singleCompany">Company</label>
+                    <input type="text" id="singleCompany" placeholder="Acme Corp" value="Acme Corp">
+                </div>
+                <button onclick="sendSingle()">Send Email</button>
+                <div id="sendSingleResponse" class="response"></div>
+            </div>
+
+            <!-- Batch Send from CSV -->
+            <div class="section">
+                <h2>3. Batch Send from CSV</h2>
+                <div class="form-group">
+                    <label>CSV File (headers: to,name,company,...)</label>
+                    <div class="file-input" onclick="document.getElementById('csvFile').click()">
+                        <input type="file" id="csvFile" accept=".csv" onchange="updateFileName(this)">
+                        <span id="fileName">Click to select CSV file</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="batchTemplate">Template Name</label>
+                    <input type="text" id="batchTemplate" placeholder="welcome-email" value="welcome-email">
+                </div>
+                <button onclick="sendBatch()">Send Batch</button>
+                <div id="sendBatchResponse" class="response"></div>
+
+                <div style="margin-top: 1rem; padding: 1rem; background: #f0f0f0; border-radius: 6px;">
+                    <strong>Example CSV format:</strong>
+                    <pre>to,name,company
+user1@example.com,Alice,Acme Inc
+user2@example.com,Bob,Tech Corp
+user3@example.com,Charlie,Dev Ltd</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="sdk.js"></script>
+    <script>
+        let client;
+
+        function getClient() {
+            const apiKey = document.getElementById('apiKey').value;
+            if (!client || client.apiKey !== apiKey) {
+                client = new EmailBlastClient(window.location.origin, apiKey);
+            }
+            return client;
+        }
+
+        function showResponse(elementId, data, isError = false) {
+            const el = document.getElementById(elementId);
+            el.className = `response show ${isError ? 'error' : 'success'}`;
+            el.innerHTML = `<strong>${isError ? 'Error' : 'Success'}:</strong><pre>${JSON.stringify(data, null, 2)}</pre>`;
+        }
+
+        async function createTemplate() {
+            try {
+                const result = await getClient().createTemplate({
+                    name: document.getElementById('templateName').value,
+                    subject: document.getElementById('templateSubject').value,
+                    htmlBody: document.getElementById('templateBody').value
+                });
+                showResponse('createTemplateResponse', result);
+            } catch (error) {
+                showResponse('createTemplateResponse', { error: error.message }, true);
+            }
+        }
+
+        async function sendSingle() {
+            try {
+                const result = await getClient().send({
+                    to: document.getElementById('singleTo').value,
+                    templateName: 'welcome-email',
+                    data: {
+                        name: document.getElementById('singleName').value,
+                        company: document.getElementById('singleCompany').value,
+                        email: document.getElementById('singleTo').value
+                    }
+                });
+                showResponse('sendSingleResponse', result);
+            } catch (error) {
+                showResponse('sendSingleResponse', { error: error.message }, true);
+            }
+        }
+
+        async function sendBatch() {
+            const file = document.getElementById('csvFile').files[0];
+            if (!file) {
+                showResponse('sendBatchResponse', { error: 'Please select a CSV file' }, true);
+                return;
+            }
+
+            try {
+                const result = await getClient().sendBatchCSV(
+                    file,
+                    document.getElementById('batchTemplate').value
+                );
+                showResponse('sendBatchResponse', result);
+            } catch (error) {
+                showResponse('sendBatchResponse', { error: error.message }, true);
+            }
+        }
+
+        function updateFileName(input) {
+            const fileName = input.files[0]?.name || 'Click to select CSV file';
+            document.getElementById('fileName').textContent = fileName;
+        }
+    </script>
+</body>
+</html>
